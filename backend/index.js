@@ -105,7 +105,7 @@ app.post(
       const txHash = await storeHashOnBlockchain(certId, certHash);
 
       /* Generate QR Code */
-      const verifyUrl = `http://localhost:5000/api/verify/${certId}`;
+      const verifyUrl = `http://localhost:5173/verifier/${certId}`;
       const qrPath = `uploads/qrcodes/${certId}.png`;
       await QRCode.toFile(qrPath, verifyUrl);
 
@@ -126,6 +126,7 @@ app.post(
             message: "Certificate issued & stored on blockchain",
             cert_id: certId,
             blockchain_tx: txHash,
+            qr_url: `http://localhost:5000/uploads/qrcodes/${certId}.png`
           });
         }
       );

@@ -1,37 +1,31 @@
 import PortalCard from "../components/PortalCard";
 
-const Landing = () => {
+export default function Landing() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-100
-                    flex flex-col items-center justify-center px-6">
-
-      <h1 className="text-4xl font-bold mb-3 text-gray-800">
-        Certificate Validation System
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100">
+      <h1 className="text-4xl font-bold mb-10">
+        Blockchain Certificate Validation
       </h1>
 
-      <p className="text-gray-600 mb-10 text-center">
-        Blockchain based student certificate verification with QR code
-      </p>
-
-      <div className="flex gap-8 flex-wrap justify-center">
+      <div className="flex gap-6">
         <PortalCard
-          title="Admin Portal"
-          description="Register students and issue certificates"
+          title="Admin"
+          description="Issue and manage certificates"
           path="/admin"
         />
+
         <PortalCard
-          title="Student Portal"
-          description="View and download issued certificates"
+          title="Student"
+          description="View your certificates"
           path="/student"
         />
+
         <PortalCard
-          title="Verifier Portal"
-          description="Verify certificates using QR code"
-          path="/verifier"
+          title="Verifier"
+          description="Verify certificate authenticity"
+          path="/verifier/demo"
         />
       </div>
     </div>
   );
-};
-
-export default Landing;
+}
