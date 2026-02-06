@@ -1,18 +1,14 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.28;
 
 contract CertificateStore {
-    mapping(string => string) private certHashes;
+    mapping(string => string) private certificates;
 
-    function issueCertificate(string memory certId, string memory hash) public {
-        certHashes[certId] = hash;
+    function storeCertificate(string memory certId, string memory hash) public {
+        certificates[certId] = hash;
     }
 
-    function getCertificateHash(string memory certId)
-        public
-        view
-        returns (string memory)
-    {
-        return certHashes[certId];
+    function getCertificateHash(string memory certId) public view returns (string memory) {
+        return certificates[certId];
     }
 }

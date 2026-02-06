@@ -1,35 +1,40 @@
 const { ethers } = require("ethers");
 
-// 1. Connect to local Hardhat blockchain
-const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+// Ganache RPC
+const provider = new ethers.JsonRpcProvider("http://127.0.0.1:7545");
 
-// 2. Use Hardhat default account (already funded)
-const privateKey =
-  "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+// 🔴 PASTE THE ADDRESS YOU JUST GOT
+const contractAddress = "0xccd3F08A3cAe72695A96f40dcF961Bd2E631C2BD";
 
-const wallet = new ethers.Wallet(privateKey, provider);
-
-// 3. Contract details
-const contractAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
-
+// ABI (must match your smart contract)
 const abi = [
-  "function issueCertificate(string certId, string hash)",
-  "function getCertificateHash(string certId) view returns (string)",
+  "function storeCertificate(string certId, string hash)",
+  "function getCertificateHash(string certId) view returns (string)"
 ];
 
-// 4. Contract instance
+// 🔴 PASTE SAME PRIVATE KEY YOU USED IN HARDHAT (Ganache account 0)
+const privateKey = "0x6cd3c1c1adabe3df89a4c39153d7a3645537a620ea95364d81fd51e3d62c20cb";
+
+const wallet = new ethers.Wallet(privateKey, provider);
 const contract = new ethers.Contract(contractAddress, abi, wallet);
 
-// Function to store hash on blockchain
+// Store hash on blockchain
 async function storeHashOnBlockchain(certId, hash) {
-  const tx = await contract.issueCertificate(certId, hash);
-  await tx.wait(); // wait till mined
-  return tx.hash;  // transaction hash
+  const tx = await contract.storeCertificate(certId, hash);
+  await tx.wait();
+  return tx.hash;
 }
 
-// Function to read hash from blockchain
+// Read hash from blockchain (SAFE)
 async function getHashFromBlockchain(certId) {
-  return await contract.getCertificateHash(certId);
+  try {
+    const hash = await contract.getCertificateHash(certId);
+    if (!hash || hash === "") return null;
+    return hash;
+  } catch (err) {
+    console.error("Blockchain read error:", err.message);
+    return null;
+  }
 }
 
 module.exports = {

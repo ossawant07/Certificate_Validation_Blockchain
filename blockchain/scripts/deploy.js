@@ -1,10 +1,11 @@
+const hre = require("hardhat");
+
 async function main() {
-  const CertificateStore = await ethers.getContractFactory("CertificateStore");
-  const contract = await CertificateStore.deploy();
+  const CertificateStore = await hre.ethers.getContractFactory("CertificateStore");
+  const cert = await CertificateStore.deploy();
+  await cert.waitForDeployment();
 
-  await contract.waitForDeployment();
-
-  console.log("CertificateStore deployed to:", contract.target);
+  console.log("CertificateStore deployed to:", await cert.getAddress());
 }
 
 main().catch((error) => {

@@ -69,6 +69,63 @@ app.post("/api/admin/register-student", async (req, res) => {
   });
 });
 
+/* -------------------- LOGIN STUDENT -------------------- */
+// Student Login
+app.post("/api/student/login", (req, res) => {
+  const { student_id, password } = req.body;
+
+  if (!student_id || !password) {
+    return res.status(400).json({ success: false });
+  }
+
+  const sql = "SELECT * FROM students WHERE roll_no = ?";
+
+  db.query(sql, [student_id], async (err, rows) => {
+    if (err || rows.length === 0) {
+      return res.status(401).json({ success: false });
+    }
+
+    const student = rows[0];
+    const isMatch = await bcrypt.compare(password, student.password);
+
+    if (!isMatch) {
+      return res.status(401).json({ success: false });
+    }
+
+    res.json({ success: true });
+  });
+});
+
+/* -------------------- GET STUDENT CERTIFICATE -------------------- */
+// Get Student Certificate
+app.get("/api/student/certificates/:studentId", (req, res) => {
+  const { studentId } = req.params;
+
+  const sql = `
+    SELECT cert_id, cert_path, tx_hash
+    FROM certificates
+    WHERE student_id = ?
+    ORDER BY id DESC
+    LIMIT 1
+  `;
+
+  db.query(sql, [studentId], (err, rows) => {
+    if (err || rows.length === 0) {
+      return res.json(null);
+    }
+
+    const cert = rows[0];
+
+    res.json({
+      cert_id: cert.cert_id,
+      tx_hash: cert.tx_hash,
+      cert_path: `http://localhost:5000/${cert.cert_path}`,
+      qr_url: `http://localhost:5000/uploads/qrcodes/${cert.cert_id}.png`,
+    });
+  });
+});
+
+
 /* -------------------- ISSUE CERTIFICATE -------------------- */
 app.post(
   "/api/admin/issue-certificate",
