@@ -50,6 +50,20 @@ app.get("/", (req, res) => {
   res.send("Backend running");
 });
 
+/* -------------------- LOGIN ADMIN -------------------- */
+// Admin Login (simple)
+app.post("/api/admin/login", (req, res) => {
+  const { username, password } = req.body;
+
+  // hardcoded admin (acceptable for college)
+  if (username === "admin" && password === "admin123") {
+    return res.json({ success: true });
+  }
+
+  res.status(401).json({ success: false });
+});
+
+
 /* -------------------- REGISTER STUDENT -------------------- */
 app.post("/api/admin/register-student", async (req, res) => {
   const { name, roll_no, password } = req.body;
@@ -196,45 +210,58 @@ app.post(
 
 /* -------------------- VERIFY CERTIFICATE -------------------- */
 app.get("/api/verify/:certId", async (req, res) => {
-  try {
-    const { certId } = req.params;
+  const { certId } = req.params;
 
-    const sql = "SELECT cert_path FROM certificates WHERE cert_id = ?";
+  const sql = `
+    SELECT cert_path, photo_path, cert_hash, tx_hash
+    FROM certificates
+    WHERE cert_id = ?
+    LIMIT 1
+  `;
 
-    db.query(sql, [certId], async (err, rows) => {
-      if (err || rows.length === 0)
-        return res
-          .status(404)
-          .json({ valid: false, message: "Certificate not found" });
+  db.query(sql, [certId], async (err, rows) => {
+    if (err || rows.length === 0) {
+      return res.json({
+        valid: false,
+        message: "Certificate not found",
+      });
+    }
 
-      const certPath = rows[0].cert_path;
+    const { cert_path, photo_path, cert_hash, tx_hash } = rows[0];
 
-      const fileBuffer = fs.readFileSync(certPath);
-      const localHash = crypto
-        .createHash("sha256")
-        .update(fileBuffer)
-        .digest("hex");
+    // 1️⃣ Recalculate hash from stored PDF
+    const fileBuffer = fs.readFileSync(cert_path);
+    const localHash = crypto
+      .createHash("sha256")
+      .update(fileBuffer)
+      .digest("hex");
 
-      const blockchainHash = await getHashFromBlockchain(certId);
+    // 2️⃣ Fetch hash from blockchain
+    const chainHash = await getHashFromBlockchain(certId);
 
-      if (localHash === blockchainHash) {
-        return res.json({
-          valid: true,
-          message: "Certificate is VALID",
-          certId,
-        });
-      } else {
-        return res.json({
-          valid: false,
-          message: "Certificate is INVALID",
-          certId,
-        });
-      }
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ valid: false, message: "Verification error" });
-  }
+    if (!chainHash) {
+      return res.json({
+        valid: false,
+        message: "Blockchain record not found",
+      });
+    }
+
+    // 3️⃣ Compare hashes
+    if (localHash === chainHash && localHash === cert_hash) {
+      return res.json({
+        valid: true,
+        certId,
+        tx_hash,
+        cert_path: `http://localhost:5000/${cert_path}`,
+        photo_path: `http://localhost:5000/${photo_path}`,
+      });
+    } else {
+      return res.json({
+        valid: false,
+        message: "Certificate tampered",
+      });
+    }
+  });
 });
 
 /* -------------------- SERVER -------------------- */

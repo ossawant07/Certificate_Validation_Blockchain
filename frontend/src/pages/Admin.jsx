@@ -1,6 +1,12 @@
 import PortalCard from "../components/PortalCard";
+import { Navigate } from "react-router-dom";
 
-export default function Admin() {
+export default function Admin() 
+
+ {
+  if (!localStorage.getItem("admin")) {
+    return <Navigate to="/admin-login" />;
+  }
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center">
       <h1 className="text-3xl font-bold mb-10">Admin Panel</h1>

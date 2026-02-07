@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import FileUpload from "../components/FileUpload";
 
 export default function AdminIssueCertificate() {
   const [form, setForm] = useState({
@@ -101,28 +102,18 @@ export default function AdminIssueCertificate() {
 
         {/* Uploads */}
         <div className="mb-6">
-          <label className="block mb-2 font-semibold">
-            Upload Marksheet (PDF)
-          </label>
-          <input
-            type="file"
-            accept=".pdf"
+          <FileUpload
+            label="Upload Marksheet (PDF)"
             onChange={(e) => setMarksheet(e.target.files[0])}
-            required
           />
+
+          <FileUpload
+            label="Upload Profile Photo"
+            onChange={(e) => setPhoto(e.target.files[0])}
+          />
+
         </div>
 
-        <div className="mb-6">
-          <label className="block mb-2 font-semibold">
-            Upload Profile Photo
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setPhoto(e.target.files[0])}
-            required
-          />
-        </div>
 
         <button
           type="submit"
