@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import PublicLayout from "./components/PublicLayout";
+import AdminLayout from "./components/AdminLayout";
 import Landing from "./pages/Landing";
 import AdminLogin from "./pages/AdminLogin";
 import Admin from "./pages/Admin";
@@ -11,16 +13,19 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/admin-login" element={<AdminLogin />} />
+          <Route path="/student" element={<Student />} />
+          <Route path="/verifier" element={<Verifier />} />
+          <Route path="/verifier/:certId" element={<Verifier />} />
+        </Route>
 
-        <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/admin" element={<Admin />} />
-
-        <Route path="/admin/register" element={<AdminRegisterStudent />} />
-        <Route path="/admin/issue" element={<AdminIssueCertificate />} />
-
-        <Route path="/student" element={<Student />} />
-        <Route path="/verifier/:certId" element={<Verifier />} />
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/register" element={<AdminRegisterStudent />} />
+          <Route path="/admin/issue" element={<AdminIssueCertificate />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

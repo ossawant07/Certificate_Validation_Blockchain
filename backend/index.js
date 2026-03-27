@@ -120,22 +120,21 @@ app.get("/api/student/certificates/:studentId", (req, res) => {
     FROM certificates
     WHERE student_id = ?
     ORDER BY id DESC
-    LIMIT 1
   `;
 
   db.query(sql, [studentId], (err, rows) => {
     if (err || rows.length === 0) {
-      return res.json(null);
+      return res.json([]);
     }
 
-    const cert = rows[0];
-
-    res.json({
+    const certs = rows.map(cert => ({
       cert_id: cert.cert_id,
       tx_hash: cert.tx_hash,
       cert_path: `http://localhost:5000/${cert.cert_path}`,
       qr_url: `http://localhost:5000/uploads/qrcodes/${cert.cert_id}.png`,
-    });
+    }));
+
+    res.json(certs);
   });
 });
 
